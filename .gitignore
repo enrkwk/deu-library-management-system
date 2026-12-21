@@ -1,0 +1,9 @@
+# 실제 DB 접속 정보 (커밋 금지)
+appsettings.Local.json
+
+# 빌드 결과물
+bin/
+obj/
+.vs/
+TestResults/
+*.user

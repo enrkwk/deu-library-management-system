@@ -1,0 +1,116 @@
+<Window x:Class="LibrarySupport.App.Views.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
+        xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
+        xmlns:vm="clr-namespace:LibrarySupport.Core.ViewModels;assembly=LibrarySupport.Core"
+        xmlns:ctl="clr-namespace:LibrarySupport.App.Controls"
+        mc:Ignorable="d"
+        d:DataContext="{d:DesignInstance Type=vm:MainViewModel}"
+        Title="도서관리 시스템"
+        Icon="/Assets/app.ico"
+        Width="1264" Height="681"
+        WindowStyle="None" ResizeMode="NoResize"
+        WindowStartupLocation="CenterScreen"
+        Background="{StaticResource PageBrush}"
+        BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
+        FontFamily="{StaticResource UiFont}" FontSize="14"
+        Foreground="{StaticResource TextPrimaryBrush}"
+        Typography.NumeralAlignment="Tabular">
+    <Grid>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="224" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
+        <Grid.RowDefinitions>
+            <RowDefinition Height="64" />
+            <RowDefinition Height="*" />
+        </Grid.RowDefinitions>
+
+        <!-- ───────── 사이드바 ───────── -->
+        <Border Grid.RowSpan="2" Background="{StaticResource SurfaceBrush}"
+                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,1,0">
+            <DockPanel>
+                <!-- 로고 + 이름: 누르면 홈 (기존 좌측 상단 홈 버튼) -->
+                <Button DockPanel.Dock="Top" Height="64" Command="{Binding GoHomeCommand}"
+                        AutomationProperties.Name="도서관리 시스템" Cursor="Hand" FocusVisualStyle="{x:Null}">
+                    <Button.Template>
+                        <ControlTemplate TargetType="Button">
+                            <Border Background="Transparent" Padding="20,0">
+                                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                    <Image Source="/Assets/deu_logo.png" Width="28" Height="28"
+                                           RenderOptions.BitmapScalingMode="HighQuality" />
+                                    <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
+                                        <TextBlock Text="도서관리 시스템" FontSize="15" FontWeight="SemiBold" />
+                                        <TextBlock Text="동의대학교" FontSize="12" Margin="0,1,0,0"
+                                                   Foreground="{StaticResource TextMutedBrush}" />
+                                    </StackPanel>
+                                </StackPanel>
+                            </Border>
+                        </ControlTemplate>
+                    </Button.Template>
+                </Button>
+
+                <!-- 데모 모드 표시 -->
+                <Border DockPanel.Dock="Bottom" Margin="12,0,12,16" Padding="12,10" CornerRadius="8"
+                        Background="{StaticResource WarningSoftBrush}"
+                        Visibility="{Binding DataSource.IsDemo, Converter={StaticResource Visible}}">
+                    <StackPanel>
+                        <StackPanel Orientation="Horizontal">
+                            <Ellipse Style="{StaticResource Dot}" Fill="#F59E0B" />
+                            <TextBlock Text="{Binding DataSource.Name}" FontSize="13" FontWeight="Medium"
+                                       Foreground="{StaticResource WarningBrush}" />
+                        </StackPanel>
+                        <TextBlock Text="변경 내용은 종료하면 사라집니다" FontSize="12" Margin="14,2,0,0"
+                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                    </StackPanel>
+                </Border>
+
+                <ScrollViewer VerticalScrollBarVisibility="Auto" Focusable="False">
+                    <StackPanel Margin="12,4,12,12">
+                        <Button Style="{StaticResource NavButton}" Content="홈" Tag="홈"
+                                ctl:Nav.Icon="&#xE80F;" Command="{Binding GoHomeCommand}" />
+
+                        <ToggleButton Style="{StaticResource NavSection}" Content="도서관리"
+                                      IsChecked="{Binding IsBookMenuExpanded}" />
+                        <StackPanel Visibility="{Binding IsBookMenuExpanded, Converter={StaticResource BoolToVisibility}}">
+                            <Button Style="{StaticResource NavButton}" Content="도서조회" Tag="도서조회"
+                                    ctl:Nav.Icon="&#xE8F1;" Command="{Binding OpenBookSearchCommand}" />
+                            <Button Style="{StaticResource NavButton}" Content="도서등록" Tag="도서등록"
+                                    ctl:Nav.Icon="&#xE710;" Command="{Binding OpenBookRegisterCommand}" />
+                        </StackPanel>
+
+                        <ToggleButton Style="{StaticResource NavSection}" Content="회원관리"
+                                      IsChecked="{Binding IsUserMenuExpanded}" />
+                        <StackPanel Visibility="{Binding IsUserMenuExpanded, Converter={StaticResource BoolToVisibility}}">
+                            <Button Style="{StaticResource NavButton}" Content="회원조회" Tag="회원조회"
+                                    ctl:Nav.Icon="&#xE716;" Command="{Binding OpenUserSearchCommand}" />
+                            <Button Style="{StaticResource NavButton}" Content="회원등록" Tag="회원등록"
+                                    ctl:Nav.Icon="&#xE8FA;" Command="{Binding OpenUserRegisterCommand}" />
+                        </StackPanel>
+
+                        <ToggleButton Style="{StaticResource NavSection}" Content="대여관리"
+                                      IsChecked="{Binding IsRentalMenuExpanded}" />
+                        <StackPanel Visibility="{Binding IsRentalMenuExpanded, Converter={StaticResource BoolToVisibility}}">
+                            <Button Style="{StaticResource NavButton}" Content="도서대여" Tag="도서대여"
+                                    ctl:Nav.Icon="&#xE72A;" Command="{Binding OpenBookRentalCommand}" />
+                            <Button Style="{StaticResource NavButton}" Content="도서반납" Tag="도서반납"
+                                    ctl:Nav.Icon="&#xE72B;" Command="{Binding OpenBookReturnCommand}" />
+                        </StackPanel>
+                    </StackPanel>
+                </ScrollViewer>
+            </DockPanel>
+        </Border>
+
+        <!-- ───────── 상단 바: 현재 화면 이름 + 종료 (잡고 끌면 창 이동) ───────── -->
+        <Grid Grid.Column="1" Background="Transparent" MouseLeftButtonDown="OnTitleBarMouseLeftButtonDown">
+            <TextBlock Style="{StaticResource PageTitle}" Text="{Binding CurrentMenuTitle}"
+                       Margin="32,4,0,0" VerticalAlignment="Center" />
+            <Button Style="{StaticResource CloseButton}" Command="{Binding ExitCommand}"
+                    HorizontalAlignment="Right" VerticalAlignment="Top" AutomationProperties.Name="종료" />
+        </Grid>
+
+        <!-- ───────── 화면: CurrentPage 뷰모델에 맞는 DataTemplate이 App.xaml에서 선택됩니다. ───────── -->
+        <ContentControl Grid.Row="1" Grid.Column="1" Content="{Binding CurrentPage}" Focusable="False" />
+    </Grid>
+</Window>

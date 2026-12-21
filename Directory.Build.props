@@ -1,0 +1,12 @@
+<Project>
+  <PropertyGroup>
+    <LangVersion>latest</LangVersion>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <AnalysisLevel>latest-recommended</AnalysisLevel>
+    <EnforceCodeStyleInBuild>true</EnforceCodeStyleInBuild>
+    <!-- 한국어 문자열 리터럴이 많아 지역화 규칙은 끕니다. -->
+    <NoWarn>$(NoWarn);CA1303;CA1515;CA1848;CA1873</NoWarn>
+  </PropertyGroup>
+</Project>
