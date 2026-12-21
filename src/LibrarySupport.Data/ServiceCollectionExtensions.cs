@@ -35,7 +35,6 @@ public static class ServiceCollectionExtensions
 
         services.AddSingleton(new DataSourceInfo("Oracle", IsDemo: false));
         services.AddSingleton<OracleConnectionFactory>();
-        services.AddSingleton<OracleProcedureExecutor>();
         services.AddSingleton<IBookRepository, BookRepository>();
         services.AddSingleton<IUserRepository, UserRepository>();
         services.AddSingleton<IRentalRepository, RentalRepository>();

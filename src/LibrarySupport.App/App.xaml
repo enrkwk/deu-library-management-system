@@ -22,10 +22,7 @@
                 - 강조색은 학교 로고의 동의 블루(#00509F) 하나. 주요 버튼, 선택, 핵심 숫자에만 씁니다.
                 - 초록/빨강/주황은 상태(대여 가능, 연체, 반납 임박)를 뜻할 때만 씁니다.
             -->
-            <Color x:Key="AccentColor">#00509F</Color>
             <SolidColorBrush x:Key="AccentBrush" Color="#00509F" />
-            <SolidColorBrush x:Key="AccentHoverBrush" Color="#00468C" />
-            <SolidColorBrush x:Key="AccentPressedBrush" Color="#003C78" />
             <SolidColorBrush x:Key="AccentSoftBrush" Color="#EAF1F9" />
 
             <SolidColorBrush x:Key="PageBrush" Color="#F5F7FA" />
@@ -82,12 +79,6 @@
                 <Setter Property="FontSize" Value="20" />
                 <Setter Property="FontWeight" Value="SemiBold" />
                 <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-            </Style>
-            <Style x:Key="SectionTitle" TargetType="TextBlock">
-                <Setter Property="FontSize" Value="15" />
-                <Setter Property="FontWeight" Value="SemiBold" />
-                <Setter Property="Foreground" Value="{StaticResource TextPrimaryBrush}" />
-                <Setter Property="Margin" Value="0,0,0,12" />
             </Style>
             <Style x:Key="FormLabel" TargetType="TextBlock">
                 <Setter Property="FontSize" Value="13" />
@@ -476,11 +467,6 @@
             <Style x:Key="StrongCell" TargetType="TextBlock">
                 <Setter Property="FontWeight" Value="Medium" />
                 <Setter Property="TextTrimming" Value="CharacterEllipsis" />
-            </Style>
-            <Style x:Key="NumberCell" TargetType="TextBlock">
-                <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
-                <Setter Property="HorizontalAlignment" Value="Right" />
-                <Setter Property="Margin" Value="0,0,12,0" />
             </Style>
 
             <!-- 목록 상자 (도서대여의 회원 목록) -->
