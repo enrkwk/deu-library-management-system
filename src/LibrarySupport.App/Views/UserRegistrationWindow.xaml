@@ -28,7 +28,7 @@
 
         <!-- 하단: 저장 / 취소 -->
         <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
-                Background="{StaticResource PageBrush}" Padding="24,16">
+                Background="{StaticResource PanelBrush}" Padding="24,16">
             <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
                 <Button Style="{StaticResource ActionButton}" Content="취소" MinWidth="80"
                         Command="{Binding CancelCommand}" />

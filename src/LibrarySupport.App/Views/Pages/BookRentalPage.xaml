@@ -4,22 +4,39 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:pages="clr-namespace:LibrarySupport.Core.ViewModels.Pages;assembly=LibrarySupport.Core"
+             xmlns:ctl="clr-namespace:LibrarySupport.App.Controls"
              mc:Ignorable="d" d:DesignWidth="1040" d:DesignHeight="615"
              d:DataContext="{d:DesignInstance Type=pages:BookRentalPageViewModel}">
     <UserControl.Resources>
-        <!-- 단계 번호 -->
+        <!-- 단계 번호: 고르면 파랗게 채워집니다. -->
         <Style x:Key="Step" TargetType="Border">
-            <Setter Property="Width" Value="20" />
-            <Setter Property="Height" Value="20" />
-            <Setter Property="CornerRadius" Value="10" />
-            <Setter Property="Background" Value="{StaticResource RaisedBrush}" />
+            <Setter Property="Width" Value="22" />
+            <Setter Property="Height" Value="22" />
+            <Setter Property="CornerRadius" Value="11" />
+            <Setter Property="Background" Value="{StaticResource AccentBrush}" />
+            <Setter Property="TextElement.Foreground" Value="White" />
             <Setter Property="Margin" Value="0,0,8,0" />
             <Setter Property="VerticalAlignment" Value="Center" />
+        </Style>
+        <Style x:Key="MemberStep" TargetType="Border" BasedOn="{StaticResource Step}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedMember}" Value="{x:Null}">
+                    <Setter Property="Background" Value="{StaticResource InputBorderBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
+        </Style>
+        <Style x:Key="BookStep" TargetType="Border" BasedOn="{StaticResource Step}">
+            <Style.Triggers>
+                <DataTrigger Binding="{Binding SelectedBook}" Value="{x:Null}">
+                    <Setter Property="Background" Value="{StaticResource InputBorderBrush}" />
+                    <Setter Property="TextElement.Foreground" Value="{StaticResource TextSecondaryBrush}" />
+                </DataTrigger>
+            </Style.Triggers>
         </Style>
         <Style x:Key="StepNumber" TargetType="TextBlock">
             <Setter Property="FontSize" Value="12" />
             <Setter Property="FontWeight" Value="SemiBold" />
-            <Setter Property="Foreground" Value="{StaticResource TextSecondaryBrush}" />
             <Setter Property="HorizontalAlignment" Value="Center" />
             <Setter Property="VerticalAlignment" Value="Center" />
         </Style>
@@ -30,23 +47,23 @@
         </Style>
     </UserControl.Resources>
 
-    <Grid Margin="32,0,32,24">
+    <Grid Margin="32,0,24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
-            <ColumnDefinition Width="340" />
-            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="320" />
+            <ColumnDefinition Width="24" />
             <ColumnDefinition Width="*" />
         </Grid.ColumnDefinitions>
 
         <!-- 1. 회원 선택 -->
-        <Border Style="{StaticResource Card}">
+        <Border Style="{StaticResource Panel}">
             <DockPanel>
                 <StackPanel DockPanel.Dock="Top" Orientation="Horizontal" Margin="0,0,0,12">
-                    <Border Style="{StaticResource Step}"><TextBlock Style="{StaticResource StepNumber}" Text="1" /></Border>
+                    <Border Style="{StaticResource MemberStep}"><TextBlock Style="{StaticResource StepNumber}" Text="1" /></Border>
                     <TextBlock Style="{StaticResource StepTitle}" Text="회원 선택" />
                 </StackPanel>
                 <DockPanel DockPanel.Dock="Top" Margin="0,0,0,8">
@@ -62,8 +79,8 @@
                 </DockPanel>
 
                 <!-- 선택한 회원의 대여 현황 -->
-                <Border DockPanel.Dock="Bottom" Background="{StaticResource PageBrush}" CornerRadius="8"
-                        Padding="12" Margin="0,12,0,0" MinHeight="88">
+                <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="0,1,0,0"
+                        Padding="0,12,0,0" Margin="0,12,0,0" MinHeight="88">
                     <Grid>
                         <TextBlock Style="{StaticResource Caption}" Text="회원을 선택하면 대여 중인 도서가 보입니다"
                                    TextWrapping="Wrap"
@@ -74,18 +91,20 @@
                                      Foreground="{StaticResource TextPrimaryBrush}" /><Run Text="님 대여 중 " /><Run
                                      Text="{Binding SelectedMember.ActiveRentalCount, Mode=OneWay}" /><Run Text="권" />
                             </TextBlock>
-                            <ItemsControl ItemsSource="{Binding MemberRentals}" Margin="0,4,0,0" Focusable="False">
-                                <ItemsControl.ItemTemplate>
-                                    <DataTemplate>
-                                        <DockPanel Height="28">
-                                            <ContentControl DockPanel.Dock="Right" Content="{Binding}" Focusable="False"
-                                                            ContentTemplate="{StaticResource DueTag}" />
-                                            <TextBlock Text="{Binding Rental.BookTitle}" FontSize="13" VerticalAlignment="Center"
-                                                       TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
-                                        </DockPanel>
-                                    </DataTemplate>
-                                </ItemsControl.ItemTemplate>
-                            </ItemsControl>
+                            <ScrollViewer MaxHeight="138" VerticalScrollBarVisibility="Auto" Focusable="False">
+                                <ItemsControl ItemsSource="{Binding MemberRentals}" Margin="0,4,12,0" Focusable="False">
+                                    <ItemsControl.ItemTemplate>
+                                        <DataTemplate>
+                                            <DockPanel Height="46">
+                                                <ContentControl DockPanel.Dock="Right" Content="{Binding}" Focusable="False"
+                                                                ContentTemplate="{StaticResource DueTag}" VerticalAlignment="Center" />
+                                                <ContentControl Content="{Binding}" Focusable="False" VerticalAlignment="Center"
+                                                                ContentTemplate="{StaticResource RentalTitleCell}" Margin="0,0,8,0" />
+                                            </DockPanel>
+                                        </DataTemplate>
+                                    </ItemsControl.ItemTemplate>
+                                </ItemsControl>
+                            </ScrollViewer>
                         </StackPanel>
                     </Grid>
                 </Border>
@@ -112,11 +131,10 @@
         </Border>
 
         <!-- 2. 도서 선택 -->
-        <Border Grid.Column="2" Style="{StaticResource Card}" Padding="0">
-            <DockPanel>
-                <StackPanel DockPanel.Dock="Top" Margin="20,20,20,8">
+        <DockPanel Grid.Column="2">
+                <StackPanel DockPanel.Dock="Top" Margin="0,20,0,8">
                     <StackPanel Orientation="Horizontal" Margin="0,0,0,12">
-                        <Border Style="{StaticResource Step}"><TextBlock Style="{StaticResource StepNumber}" Text="2" /></Border>
+                        <Border Style="{StaticResource BookStep}"><TextBlock Style="{StaticResource StepNumber}" Text="2" /></Border>
                         <TextBlock Style="{StaticResource StepTitle}" Text="도서 선택" />
                     </StackPanel>
                     <StackPanel Orientation="Horizontal">
@@ -134,8 +152,8 @@
                 <DataGrid ItemsSource="{Binding Books}" SelectedItem="{Binding SelectedBook}"
                           AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False">
                     <DataGrid.Columns>
-                        <DataGridTextColumn Header="제목" Binding="{Binding Book.BookTitle}" Width="*"
-                                            ElementStyle="{StaticResource StrongCell}" />
+                        <DataGridTemplateColumn Header="제목" Width="*" SortMemberPath="Book.BookTitle"
+                                                CellTemplate="{StaticResource BookTitleCell}" />
                         <DataGridTextColumn Header="저자" Binding="{Binding Book.BookAuthor}" Width="76"
                                             ElementStyle="{StaticResource SecondaryCell}" />
                         <DataGridTextColumn Header="ISBN" Binding="{Binding Book.BookIsbn}" Width="136"
@@ -144,33 +162,37 @@
                                                 CellTemplate="{StaticResource BookStatus}" />
                     </DataGrid.Columns>
                 </DataGrid>
-            </DockPanel>
-        </Border>
+        </DockPanel>
 
-        <!-- 3. 대여 -->
-        <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Card}" Margin="0,16,0,0" Padding="20,12">
+        <!-- 3. 대여: 고른 책과 회원, 반납 예정일을 한눈에 확인하고 처리 -->
+        <Border Grid.Row="1" Grid.ColumnSpan="3" Style="{StaticResource Panel}" Margin="0,16,0,0" Padding="20,12">
             <DockPanel>
-                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="대여하기" MinWidth="112"
+                <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="대여하기" Width="120" Height="44" FontSize="15"
                         Command="{Binding RentCommand}" />
-                <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                    <Border Style="{StaticResource Step}"><TextBlock Style="{StaticResource StepNumber}" Text="3" /></Border>
-                    <TextBlock Style="{StaticResource StepTitle}" Text="대여" Margin="0,0,24,0" />
+                <TextBlock DockPanel.Dock="Right" Text="{Binding DueDateText}" VerticalAlignment="Center" FontWeight="Medium"
+                           Margin="16,0,24,0" />
+                <ComboBox DockPanel.Dock="Right" Height="36" FontSize="14" VerticalAlignment="Center" VerticalContentAlignment="Center"
+                          Width="88" Margin="12,0,0,0" ItemsSource="{Binding LoanDayOptions}"
+                          SelectedItem="{Binding LoanDays}" ItemStringFormat="{}{0}일" AutomationProperties.Name="대여 기간" />
+                <TextBlock DockPanel.Dock="Right" Text="기간" Style="{StaticResource Caption}" VerticalAlignment="Center" Margin="16,0,0,0" />
 
-                    <TextBlock Text="회원" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding SelectedMember.User.UserName, FallbackValue=–, TargetNullValue=–}" FontWeight="Medium"
-                               Margin="8,0,24,0" VerticalAlignment="Center" />
-                    <TextBlock Text="도서" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                    <TextBlock Text="{Binding SelectedBook.Book.BookTitle, FallbackValue=–, TargetNullValue=–}" FontWeight="Medium"
-                               Margin="8,0,24,0" VerticalAlignment="Center" MaxWidth="220" TextTrimming="CharacterEllipsis" />
-                    <TextBlock Text="기간" Style="{StaticResource Caption}" VerticalAlignment="Center" />
-                    <ComboBox Height="36" FontSize="14" VerticalContentAlignment="Center" Width="88" Margin="8,0,16,0" ItemsSource="{Binding LoanDayOptions}"
-                              SelectedItem="{Binding LoanDays}" ItemStringFormat="{}{0}일" AutomationProperties.Name="대여 기간" />
-                    <TextBlock Text="{Binding DueDateText}" VerticalAlignment="Center" FontSize="13"
-                               Foreground="{StaticResource TextSecondaryBrush}" />
+                <Border Style="{StaticResource BookStep}"><TextBlock Style="{StaticResource StepNumber}" Text="3" /></Border>
+                <TextBlock Style="{StaticResource StepTitle}" Text="대여" Margin="0,0,24,0" />
+                <Grid Width="36" Height="48" Margin="0,0,12,0">
+                    <Border CornerRadius="3" Background="{StaticResource RaisedBrush}" />
+                    <ctl:BookCover Isbn="{Binding SelectedBook.Book.BookIsbn}"
+                                   Source="{Binding SelectedBook.Book.BookImg, Converter={StaticResource PathToImage}}"
+                                   Visibility="{Binding SelectedBook, Converter={StaticResource Visible}}" />
+                </Grid>
+                <StackPanel VerticalAlignment="Center">
+                    <TextBlock Text="{Binding SelectedBook.Book.BookTitle, FallbackValue=도서를 고르세요, TargetNullValue=도서를 고르세요}"
+                               FontWeight="SemiBold" TextTrimming="CharacterEllipsis" />
+                    <TextBlock Text="{Binding SelectedMember.User.UserName, FallbackValue=회원을 고르세요, TargetNullValue=회원을 고르세요}"
+                               FontSize="13" Margin="0,2,0,0" Foreground="{StaticResource TextSecondaryBrush}" TextTrimming="CharacterEllipsis" />
                 </StackPanel>
             </DockPanel>
         </Border>
 
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource StatusText}" Margin="0,12,0,0" />
+        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource StatusText}" Margin="0,8,0,0" />
     </Grid>
 </UserControl>

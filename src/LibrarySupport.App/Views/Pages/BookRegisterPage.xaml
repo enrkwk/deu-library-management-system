@@ -4,86 +4,86 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:pages="clr-namespace:LibrarySupport.Core.ViewModels.Pages;assembly=LibrarySupport.Core"
+             xmlns:ctl="clr-namespace:LibrarySupport.App.Controls"
              mc:Ignorable="d" d:DesignWidth="1040" d:DesignHeight="615"
              d:DataContext="{d:DesignInstance Type=pages:BookRegisterPageViewModel}">
-    <Grid Margin="32,0,32,24">
+    <Grid Margin="32,0,32,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="*" />
             <RowDefinition Height="Auto" />
         </Grid.RowDefinitions>
+        <Grid.ColumnDefinitions>
+            <ColumnDefinition Width="280" />
+            <ColumnDefinition Width="40" />
+            <ColumnDefinition Width="*" />
+        </Grid.ColumnDefinitions>
 
-        <Border Style="{StaticResource Card}" Padding="0" VerticalAlignment="Top">
-            <DockPanel>
-                <!-- 하단: 초기화 / 등록 -->
-                <Border DockPanel.Dock="Bottom" BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
-                        Padding="24,16">
-                    <DockPanel>
-                        <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
-                            <Button Style="{StaticResource ActionButton}" Content="{Binding ResetText}" Command="{Binding ResetCommand}" />
-                            <Button Style="{StaticResource PrimaryButton}" Content="{Binding SaveText}" Margin="8,0,0,0"
-                                    MinWidth="96" Command="{Binding SaveCommand}" />
-                        </StackPanel>
-                        <TextBlock Style="{StaticResource Caption}" VerticalAlignment="Center"
-                                   Text="* 표시는 꼭 입력해야 합니다" />
-                    </DockPanel>
-                </Border>
-
-                <StackPanel Margin="24,20,24,24">
-                    <TextBlock Text="{Binding Heading}" FontSize="17" FontWeight="SemiBold" />
-
-                    <Grid Margin="0,4,0,0">
-                        <Grid.ColumnDefinitions>
-                            <ColumnDefinition Width="160" />
-                            <ColumnDefinition Width="32" />
-                            <ColumnDefinition Width="*" />
-                            <ColumnDefinition Width="16" />
-                            <ColumnDefinition Width="*" />
-                        </Grid.ColumnDefinitions>
-
-                        <!-- 표지: 누르면 파일 선택 -->
-                        <StackPanel Grid.Column="0">
-                            <TextBlock Style="{StaticResource FormLabel}" Text="표지" />
-                            <Button Style="{StaticResource PickerButton}" Width="160" Height="212"
-                                    Command="{Binding PickImageCommand}" AutomationProperties.Name="표지 선택">
-                                <Grid ClipToBounds="True">
-                                    <StackPanel VerticalAlignment="Center">
-                                        <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" FontSize="20"
-                                                   Foreground="{StaticResource TextMutedBrush}" />
-                                        <TextBlock Text="이미지 선택" FontSize="13" Margin="0,8,0,0" HorizontalAlignment="Center"
-                                                   Foreground="{StaticResource TextSecondaryBrush}" />
-                                    </StackPanel>
-                                    <Image Source="{Binding ImagePath, Converter={StaticResource PathToImage}}" Stretch="UniformToFill" />
-                                </Grid>
-                            </Button>
-                        </StackPanel>
-
-                        <StackPanel Grid.Column="2">
-                            <TextBlock Style="{StaticResource FormLabel}" Text="ISBN *" />
-                            <TextBox IsReadOnly="{Binding IsEditMode}" Tag="10자리 또는 13자리" FontFamily="{StaticResource MonoFont}"
-                                     Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISBN" />
-                            <TextBlock Style="{StaticResource FormLabel}" Text="저자" />
-                            <TextBox Text="{Binding Author, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="저자" />
-                            <TextBlock Style="{StaticResource FormLabel}" Text="가격 (원)" />
-                            <TextBox Tag="숫자만" Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="가격" />
-                        </StackPanel>
-                        <StackPanel Grid.Column="4">
-                            <TextBlock Style="{StaticResource FormLabel}" Text="제목 *" />
-                            <TextBox Text="{Binding BookTitle, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="제목" />
-                            <TextBlock Style="{StaticResource FormLabel}" Text="출판사" />
-                            <TextBox Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="출판사" />
-                            <TextBlock Style="{StaticResource FormLabel}" Text="링크" />
-                            <TextBox Tag="https://" Text="{Binding Link, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="링크" />
-                        </StackPanel>
+        <!-- 표지 미리보기: 입력하는 대로 바뀌고, 누르면 이미지 파일을 고릅니다. -->
+        <Border Grid.RowSpan="2" Style="{StaticResource Panel}">
+            <StackPanel VerticalAlignment="Center" HorizontalAlignment="Center">
+                <Button Style="{StaticResource PickerButton}" Width="192" Height="262"
+                        Command="{Binding PickImageCommand}" AutomationProperties.Name="표지 선택">
+                    <Grid>
+                        <Border Style="{StaticResource CoverShadow}" />
+                        <ctl:BookCover Isbn="{Binding Isbn}" Title="{Binding BookTitle}" Author="{Binding Author}"
+                                       Source="{Binding ImagePath, Converter={StaticResource PathToImage}}" />
                     </Grid>
-
-                    <TextBlock Style="{StaticResource FormLabel}" Text="소개" />
-                    <TextBox Height="88" Padding="12,10" TextWrapping="Wrap" AcceptsReturn="True"
-                             VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
-                             Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="소개" />
-                </StackPanel>
-            </DockPanel>
+                </Button>
+                <Button Style="{StaticResource ActionButton}" Margin="0,28,0,0" HorizontalAlignment="Center"
+                        Command="{Binding PickImageCommand}" AutomationProperties.Name="표지 이미지 선택">
+                    <StackPanel Orientation="Horizontal">
+                        <TextBlock Style="{StaticResource Icon}" Text="&#xEB9F;" FontSize="14" Margin="0,0,8,0" />
+                        <TextBlock Text="표지 이미지 선택" />
+                    </StackPanel>
+                </Button>
+                <TextBlock Style="{StaticResource Caption}" TextWrapping="Wrap" TextAlignment="Center" Width="232" Margin="0,12,0,0"
+                           Text="이미지가 없으면 이 표지를 씁니다" />
+            </StackPanel>
         </Border>
 
-        <TextBlock Grid.Row="1" Style="{StaticResource StatusText}" Margin="0,12,0,0" />
+        <StackPanel Grid.Column="2">
+            <DockPanel>
+                <TextBlock DockPanel.Dock="Right" Style="{StaticResource Caption}" VerticalAlignment="Center"
+                           Text="* 표시는 꼭 입력해야 합니다" />
+                <TextBlock Text="{Binding Heading}" FontSize="17" FontWeight="SemiBold" />
+            </DockPanel>
+            <TextBlock Style="{StaticResource FormLabel}" Text="제목 *" />
+            <TextBox Text="{Binding BookTitle, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="제목" />
+            <Grid>
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="*" />
+                    <ColumnDefinition Width="16" />
+                    <ColumnDefinition Width="*" />
+                </Grid.ColumnDefinitions>
+                <StackPanel>
+                    <TextBlock Style="{StaticResource FormLabel}" Text="ISBN *" />
+                    <TextBox IsReadOnly="{Binding IsEditMode}" Tag="10자리 또는 13자리" FontFamily="{StaticResource MonoFont}"
+                             Text="{Binding Isbn, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="ISBN" />
+                    <TextBlock Style="{StaticResource FormLabel}" Text="출판사" />
+                    <TextBox Text="{Binding Publisher, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="출판사" />
+                </StackPanel>
+                <StackPanel Grid.Column="2">
+                    <TextBlock Style="{StaticResource FormLabel}" Text="저자" />
+                    <TextBox Text="{Binding Author, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="저자" />
+                    <TextBlock Style="{StaticResource FormLabel}" Text="가격 (원)" />
+                    <TextBox Tag="숫자만" Text="{Binding Price, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="가격" />
+                </StackPanel>
+            </Grid>
+            <TextBlock Style="{StaticResource FormLabel}" Text="링크" />
+            <TextBox Tag="https://" Text="{Binding Link, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="링크" />
+            <TextBlock Style="{StaticResource FormLabel}" Text="소개" />
+            <TextBox Height="104" Padding="12,10" TextWrapping="Wrap" AcceptsReturn="True"
+                     VerticalScrollBarVisibility="Auto" VerticalContentAlignment="Top"
+                     Text="{Binding Description, UpdateSourceTrigger=PropertyChanged}" AutomationProperties.Name="소개" />
+        </StackPanel>
+
+        <DockPanel Grid.Row="1" Grid.Column="2" Margin="0,16,0,0">
+            <StackPanel DockPanel.Dock="Right" Orientation="Horizontal">
+                <Button Style="{StaticResource ActionButton}" Content="{Binding ResetText}" Command="{Binding ResetCommand}" />
+                <Button Style="{StaticResource PrimaryButton}" Content="{Binding SaveText}" Margin="8,0,0,0"
+                        MinWidth="112" Command="{Binding SaveCommand}" />
+            </StackPanel>
+            <TextBlock Style="{StaticResource StatusText}" VerticalAlignment="Center" Margin="0,0,16,0" />
+        </DockPanel>
     </Grid>
 </UserControl>

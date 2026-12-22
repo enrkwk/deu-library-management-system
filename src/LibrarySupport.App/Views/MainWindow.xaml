@@ -12,7 +12,7 @@
         Width="1264" Height="681"
         WindowStyle="None" ResizeMode="NoResize"
         WindowStartupLocation="CenterScreen"
-        Background="{StaticResource PageBrush}"
+        Background="{StaticResource SurfaceBrush}"
         BorderBrush="{StaticResource InputBorderBrush}" BorderThickness="1"
         FontFamily="{StaticResource UiFont}" FontSize="14"
         Foreground="{StaticResource TextPrimaryBrush}"
@@ -28,8 +28,7 @@
         </Grid.RowDefinitions>
 
         <!-- ───────── 사이드바 ───────── -->
-        <Border Grid.RowSpan="2" Background="{StaticResource SurfaceBrush}"
-                BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,0,1,0">
+        <Border Grid.RowSpan="2" Background="{StaticResource PanelBrush}">
             <DockPanel>
                 <!-- 로고 + 이름: 누르면 홈 (기존 좌측 상단 홈 버튼) -->
                 <Button DockPanel.Dock="Top" Height="64" Command="{Binding GoHomeCommand}"
@@ -38,7 +37,7 @@
                         <ControlTemplate TargetType="Button">
                             <Border Background="Transparent" Padding="20,0">
                                 <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
-                                    <Image Source="/Assets/deu_logo.png" Width="28" Height="28"
+                                    <Image Source="/Assets/deu_logo.png" Width="32" Height="32"
                                            RenderOptions.BitmapScalingMode="HighQuality" />
                                     <StackPanel Margin="10,0,0,0" VerticalAlignment="Center">
                                         <TextBlock Text="도서관리 시스템" FontSize="15" FontWeight="SemiBold" />
@@ -52,17 +51,16 @@
                 </Button>
 
                 <!-- 데모 모드 표시 -->
-                <Border DockPanel.Dock="Bottom" Margin="12,0,12,16" Padding="12,10" CornerRadius="8"
-                        Background="{StaticResource WarningSoftBrush}"
+                <Border DockPanel.Dock="Bottom" Margin="20,0,12,20"
                         Visibility="{Binding DataSource.IsDemo, Converter={StaticResource Visible}}">
                     <StackPanel>
                         <StackPanel Orientation="Horizontal">
                             <Ellipse Style="{StaticResource Dot}" Fill="#F59E0B" />
                             <TextBlock Text="{Binding DataSource.Name}" FontSize="13" FontWeight="Medium"
-                                       Foreground="{StaticResource WarningBrush}" />
+                                       Foreground="{StaticResource TextPrimaryBrush}" />
                         </StackPanel>
                         <TextBlock Text="변경 내용은 종료하면 사라집니다" FontSize="12" Margin="14,2,0,0"
-                                   Foreground="{StaticResource TextSecondaryBrush}" TextWrapping="Wrap" />
+                                   Foreground="{StaticResource TextMutedBrush}" TextWrapping="Wrap" />
                     </StackPanel>
                 </Border>
 

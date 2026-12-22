@@ -16,7 +16,6 @@ public class HomePageTests
         Assert.Equal(6, home.UserCount);
         Assert.Equal(5, home.RentedCount);
         Assert.Equal(2, home.OverdueCount);
-        Assert.Equal(3, home.OnTimeCount);
         Assert.Equal(7, home.AvailableCount);
     }
 
@@ -28,6 +27,21 @@ public class HomePageTests
         // 시드: 연체 6일, 연체 2일, D-1 (D-9, D-12는 여유가 있어 빠짐)
         Assert.Equal([-6, -2, 1], home.Attention.Select(i => i.DaysLeft));
         Assert.All(home.Attention, i => Assert.True(i.IsOverdue || i.IsDueSoon));
+    }
+
+    [Fact]
+    public async Task Shelf_shows_every_book_and_leaves_gaps_for_rented_ones()
+    {
+        var env = new TestEnvironment();
+        var home = await env.LoadedAsync<HomePageViewModel>();
+
+        Assert.Equal(12, home.Shelf.Count);
+        Assert.Equal(5, home.Shelf.Count(b => b.IsOut));
+        Assert.Equal(2, home.Shelf.Count(b => b.IsOverdue));
+
+        home.OpenShelfBookCommand.Execute(home.Shelf[0]);
+        var page = Assert.IsType<BookSearchPageViewModel>(env.Navigation.CurrentPage);
+        Assert.Equal(home.Shelf[0].Book.BookIsbn, page.Keyword);
     }
 
     [Fact]

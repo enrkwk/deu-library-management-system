@@ -4,9 +4,10 @@
              xmlns:d="http://schemas.microsoft.com/expression/blend/2008"
              xmlns:mc="http://schemas.openxmlformats.org/markup-compatibility/2006"
              xmlns:pages="clr-namespace:LibrarySupport.Core.ViewModels.Pages;assembly=LibrarySupport.Core"
+             xmlns:ctl="clr-namespace:LibrarySupport.App.Controls"
              mc:Ignorable="d" d:DesignWidth="1040" d:DesignHeight="615"
              d:DataContext="{d:DesignInstance Type=pages:UserSearchPageViewModel}">
-    <Grid Margin="32,0,32,24">
+    <Grid Margin="32,0,24,20">
         <Grid.RowDefinitions>
             <RowDefinition Height="Auto" />
             <RowDefinition Height="*" />
@@ -14,11 +15,11 @@
         </Grid.RowDefinitions>
         <Grid.ColumnDefinitions>
             <ColumnDefinition Width="*" />
-            <ColumnDefinition Width="16" />
+            <ColumnDefinition Width="24" />
             <ColumnDefinition Width="300" />
         </Grid.ColumnDefinitions>
 
-        <DockPanel Grid.ColumnSpan="3" Margin="0,0,0,16">
+        <DockPanel Margin="0,0,0,12">
             <Button DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}"
                     Command="{Binding RegisterCommand}" AutomationProperties.Name="회원등록">
                 <StackPanel Orientation="Horizontal">
@@ -27,7 +28,7 @@
                 </StackPanel>
             </Button>
             <StackPanel Orientation="Horizontal">
-                <TextBox Style="{StaticResource SearchBox}" Width="360" Tag="이름, 전화번호, 이메일"
+                <TextBox Style="{StaticResource SearchBox}" Width="340" Tag="이름, 전화번호, 이메일"
                          Text="{Binding Keyword, UpdateSourceTrigger=PropertyChanged}"
                          AutomationProperties.Name="회원 검색어">
                     <TextBox.InputBindings>
@@ -40,33 +41,31 @@
         </DockPanel>
 
         <!-- 목록 (더블클릭하면 수정) -->
-        <Border Grid.Row="1" Style="{StaticResource TableCard}">
-            <DataGrid ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
-                      AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False">
-                <DataGrid.InputBindings>
-                    <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding EditCommand}" />
-                </DataGrid.InputBindings>
-                <DataGrid.Columns>
-                    <DataGridTextColumn Header="이름" Binding="{Binding User.UserName}" Width="76"
-                                        ElementStyle="{StaticResource StrongCell}" />
-                    <DataGridTextColumn Header="전화번호" Binding="{Binding User.UserPhone}" Width="128"
-                                        ElementStyle="{StaticResource MonoCell}" />
-                    <DataGridTextColumn Header="생년월일" Binding="{Binding User.UserBirthdate}" Width="100"
-                                        ElementStyle="{StaticResource MonoCell}" />
-                    <DataGridTextColumn Header="성별" Binding="{Binding GenderText}" Width="48"
-                                        ElementStyle="{StaticResource SecondaryCell}" />
-                    <DataGridTextColumn Header="이메일" Binding="{Binding User.UserMail}" Width="*"
-                                        ElementStyle="{StaticResource SecondaryCell}" />
-                    <DataGridTextColumn Header="대여" Binding="{Binding ActiveRentalCount, StringFormat={}{0}권}" Width="52"
-                                        ElementStyle="{StaticResource SecondaryCell}" SortMemberPath="ActiveRentalCount" />
-                    <DataGridTemplateColumn Header="상태" Width="72" SortMemberPath="IsActive"
-                                            CellTemplate="{StaticResource UserStatus}" />
-                </DataGrid.Columns>
-            </DataGrid>
-        </Border>
+        <DataGrid Grid.Row="1" ItemsSource="{Binding Items}" SelectedItem="{Binding SelectedItem}"
+                  AutoGenerateColumns="False" IsReadOnly="True" SelectionMode="Single" CanUserAddRows="False">
+            <DataGrid.InputBindings>
+                <MouseBinding MouseAction="LeftDoubleClick" Command="{Binding EditCommand}" />
+            </DataGrid.InputBindings>
+            <DataGrid.Columns>
+                <DataGridTextColumn Header="이름" Binding="{Binding User.UserName}" Width="72"
+                                    ElementStyle="{StaticResource StrongCell}" />
+                <DataGridTextColumn Header="전화번호" Binding="{Binding User.UserPhone}" Width="124"
+                                    ElementStyle="{StaticResource MonoCell}" />
+                <DataGridTextColumn Header="생년월일" Binding="{Binding User.UserBirthdate}" Width="100"
+                                    ElementStyle="{StaticResource MonoCell}" />
+                <DataGridTextColumn Header="성별" Binding="{Binding GenderText}" Width="48"
+                                    ElementStyle="{StaticResource SecondaryCell}" />
+                <DataGridTextColumn Header="이메일" Binding="{Binding User.UserMail}" Width="*"
+                                    ElementStyle="{StaticResource SecondaryCell}" />
+                <DataGridTextColumn Header="대여" Binding="{Binding ActiveRentalCount, StringFormat={}{0}권}" Width="56"
+                                    ElementStyle="{StaticResource SecondaryCell}" SortMemberPath="ActiveRentalCount" />
+                <DataGridTemplateColumn Header="상태" Width="72" SortMemberPath="IsActive"
+                                        CellTemplate="{StaticResource UserStatus}" />
+            </DataGrid.Columns>
+        </DataGrid>
 
-        <!-- 상세 -->
-        <Border Grid.Row="1" Grid.Column="2" Style="{StaticResource Card}">
+        <!-- 상세: 회원증 + 대여 중인 도서 -->
+        <Border Grid.RowSpan="3" Grid.Column="2" Style="{StaticResource Panel}">
             <Grid>
                 <StackPanel VerticalAlignment="Center"
                             Visibility="{Binding SelectedItem, Converter={StaticResource Visible}, ConverterParameter=Invert}">
@@ -75,66 +74,84 @@
                     <TextBlock Style="{StaticResource EmptyHint}" Text="목록에서 회원을 선택하세요" Margin="0,12,0,0" />
                 </StackPanel>
                 <DockPanel Visibility="{Binding SelectedItem, Converter={StaticResource Visible}}">
-                    <StackPanel DockPanel.Dock="Bottom" Orientation="Horizontal" HorizontalAlignment="Right">
-                        <Button Style="{StaticResource ActionButton}" Content="수정" Command="{Binding EditCommand}" />
-                        <Button Style="{StaticResource ActionButton}" Content="{Binding WithdrawalText}" Margin="8,0,0,0"
+                    <DockPanel DockPanel.Dock="Bottom">
+                        <Button DockPanel.Dock="Right" Style="{StaticResource DangerButton}" Content="삭제" Margin="8,0,0,0" Command="{Binding DeleteCommand}" />
+                        <Button DockPanel.Dock="Right" Style="{StaticResource ActionButton}" Content="{Binding WithdrawalText}" Margin="8,0,0,0"
                                 Command="{Binding ToggleWithdrawalCommand}" />
-                        <Button Style="{StaticResource DangerButton}" Content="삭제" Margin="8,0,0,0" Command="{Binding DeleteCommand}" />
-                    </StackPanel>
+                        <Button Style="{StaticResource ActionButton}" Content="수정" HorizontalAlignment="Right" Command="{Binding EditCommand}" />
+                    </DockPanel>
                     <StackPanel>
-                        <StackPanel Orientation="Horizontal" DataContext="{Binding SelectedItem}">
-                            <Border Style="{StaticResource Placeholder}" Width="80" Height="104" ClipToBounds="True">
-                                <Grid>
-                                    <TextBlock Style="{StaticResource Icon}" Text="&#xE77B;" FontSize="20"
-                                               Foreground="{StaticResource IdleBrush}" />
-                                    <Image Source="{Binding User.UserImage, Converter={StaticResource PathToImage}}" Stretch="UniformToFill" />
-                                </Grid>
+                        <!-- 회원증: 탈퇴한 회원은 회색 -->
+                        <Grid Height="164" DataContext="{Binding SelectedItem}">
+                            <Border CornerRadius="12" Padding="16">
+                                <Border.Style>
+                                    <Style TargetType="Border">
+                                        <Setter Property="Background" Value="{StaticResource MemberCardBrush}" />
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding IsActive}" Value="False">
+                                                <Setter Property="Background" Value="{StaticResource TextMutedBrush}" />
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </Border.Style>
+                                <DockPanel TextElement.Foreground="White">
+                                    <DockPanel DockPanel.Dock="Top">
+                                        <TextBlock DockPanel.Dock="Right" Text="{Binding StatusText}" FontSize="13" VerticalAlignment="Center" />
+                                        <Border Width="28" Height="28" CornerRadius="14" Background="White">
+                                            <Image Source="/Assets/deu_logo.png" Width="26" Height="26" RenderOptions.BitmapScalingMode="HighQuality" />
+                                        </Border>
+                                        <TextBlock Text="회원증" FontWeight="SemiBold" Margin="8,0,0,0" VerticalAlignment="Center" />
+                                    </DockPanel>
+                                    <StackPanel Orientation="Horizontal" VerticalAlignment="Bottom">
+                                        <Border Width="64" Height="84" CornerRadius="6" Background="#26FFFFFF">
+                                            <Grid>
+                                                <TextBlock Style="{StaticResource Icon}" Text="&#xE77B;" FontSize="24" Foreground="#B3FFFFFF" />
+                                                <Border CornerRadius="6">
+                                                    <Border.Background>
+                                                        <ImageBrush ImageSource="{Binding User.UserImage, Converter={StaticResource PathToImage}}" Stretch="UniformToFill" />
+                                                    </Border.Background>
+                                                </Border>
+                                            </Grid>
+                                        </Border>
+                                        <StackPanel Margin="16,0,0,0" VerticalAlignment="Bottom">
+                                            <TextBlock Text="{Binding User.UserName}" FontSize="22" FontWeight="SemiBold" />
+                                            <TextBlock Text="{Binding User.UserPhone}" Style="{StaticResource Mono}" Margin="0,8,0,0" FontSize="14" />
+                                            <TextBlock Margin="0,4,0,0" FontSize="13" Foreground="#D9E6F4">
+                                                <Run Text="{Binding User.UserBirthdate, Mode=OneWay}" FontFamily="{StaticResource MonoFont}" /><Run Text="  " /><Run Text="{Binding GenderText, Mode=OneWay}" />
+                                            </TextBlock>
+                                        </StackPanel>
+                                    </StackPanel>
+                                </DockPanel>
                             </Border>
-                            <StackPanel Margin="16,0,0,0">
-                                <TextBlock Text="{Binding User.UserName}" FontSize="18" FontWeight="SemiBold" />
-                                <TextBlock Text="{Binding User.UserPhone}" Style="{StaticResource Mono}" Margin="0,8,0,0" />
-                                <TextBlock Text="{Binding User.UserMail}" FontSize="13" Margin="0,4,0,0"
-                                           Foreground="{StaticResource TextSecondaryBrush}" />
-                                <StackPanel Orientation="Horizontal" Margin="0,12,0,0">
-                                    <TextBlock Text="{Binding User.UserBirthdate}" Style="{StaticResource Mono}"
-                                               Foreground="{StaticResource TextSecondaryBrush}" />
-                                    <TextBlock Text="  ·  " FontSize="13" Foreground="{StaticResource TextMutedBrush}" />
-                                    <TextBlock Text="{Binding GenderText}" FontSize="13" Foreground="{StaticResource TextSecondaryBrush}" />
-                                </StackPanel>
-                                <ContentControl Content="{Binding}" ContentTemplate="{StaticResource UserStatus}"
-                                                Focusable="False" Margin="0,8,0,0" HorizontalAlignment="Left" />
-                            </StackPanel>
-                        </StackPanel>
+                        </Grid>
 
-                        <Border BorderBrush="{StaticResource HairlineBrush}" BorderThickness="0,1,0,0"
-                                Margin="0,20,0,0" Padding="0,16,0,0">
-                            <StackPanel>
-                                <TextBlock Margin="0,0,0,8">
-                                    <Run Text="대여 중인 도서" FontSize="13" FontWeight="Medium" Foreground="{StaticResource TextSecondaryBrush}" />
-                                    <Run Text="{Binding SelectedItem.ActiveRentalCount, Mode=OneWay, StringFormat={}{0}권}"
-                                         FontSize="13" Foreground="{StaticResource TextMutedBrush}" />
-                                </TextBlock>
-                                <TextBlock Style="{StaticResource Caption}" Text="없음"
-                                           Visibility="{Binding SelectedRentals.Count, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
-                                <ItemsControl ItemsSource="{Binding SelectedRentals}" Focusable="False">
-                                    <ItemsControl.ItemTemplate>
-                                        <DataTemplate>
-                                            <DockPanel Height="32">
-                                                <ContentControl DockPanel.Dock="Right" Content="{Binding}" Focusable="False"
-                                                                ContentTemplate="{StaticResource DueTag}" />
-                                                <TextBlock Text="{Binding Rental.BookTitle}" VerticalAlignment="Center"
-                                                           TextTrimming="CharacterEllipsis" Margin="0,0,8,0" />
-                                            </DockPanel>
-                                        </DataTemplate>
-                                    </ItemsControl.ItemTemplate>
-                                </ItemsControl>
-                            </StackPanel>
-                        </Border>
+                        <TextBlock Style="{StaticResource Caption}" Text="이메일" Margin="0,20,0,4" />
+                        <TextBlock Text="{Binding SelectedItem.User.UserMail}" TextTrimming="CharacterEllipsis" />
+
+                        <TextBlock Style="{StaticResource Caption}" Margin="0,20,0,8">
+                            <Run Text="대여 중인 도서 " /><Run Text="{Binding SelectedItem.ActiveRentalCount, Mode=OneWay, StringFormat={}{0}권}" />
+                        </TextBlock>
+                        <TextBlock Text="없음" Foreground="{StaticResource TextSecondaryBrush}"
+                                   Visibility="{Binding SelectedRentals.Count, Converter={StaticResource Visible}, ConverterParameter=Invert}" />
+                        <ScrollViewer MaxHeight="240" VerticalScrollBarVisibility="Auto" Focusable="False">
+                            <ItemsControl ItemsSource="{Binding SelectedRentals}" Margin="0,0,12,0" Focusable="False">
+                                <ItemsControl.ItemTemplate>
+                                    <DataTemplate>
+                                        <DockPanel Height="48">
+                                            <ContentControl DockPanel.Dock="Right" Content="{Binding}" Focusable="False"
+                                                            ContentTemplate="{StaticResource DueTag}" VerticalAlignment="Center" />
+                                            <ContentControl Content="{Binding}" Focusable="False" VerticalAlignment="Center"
+                                                            ContentTemplate="{StaticResource RentalTitleCell}" Margin="0,0,8,0" />
+                                        </DockPanel>
+                                    </DataTemplate>
+                                </ItemsControl.ItemTemplate>
+                            </ItemsControl>
+                        </ScrollViewer>
                     </StackPanel>
                 </DockPanel>
             </Grid>
         </Border>
 
-        <TextBlock Grid.Row="2" Grid.ColumnSpan="3" Style="{StaticResource StatusText}" Margin="0,12,0,0" />
+        <TextBlock Grid.Row="2" Style="{StaticResource StatusText}" Margin="0,8,0,0" />
     </Grid>
 </UserControl>

@@ -15,7 +15,7 @@
 
 | 메뉴 | 기능 |
 |---|---|
-| 홈 | 도서 검색(→ 도서조회), 보유 도서·회원·대여 중·연체 현황 카드 |
+| 홈 | 도서 검색(→ 도서조회), 서가(대여 중인 책은 빈자리, 누르면 도서조회), 반납 확인 필요 목록, 대여 중·연체·보유 도서·회원 현황 |
 | 도서조회 | 제목·저자·출판사·ISBN 검색, 대여 상태 표시, 상세, 수정(더블클릭), 삭제(대여 중이면 불가), 링크 열기 |
 | 도서등록 | ISBN(10/13자리)·제목 필수, 가격 숫자 검사, ISBN 중복 확인, 표지 이미지, 수정 모드 |
 | 회원조회 | 이름·전화번호·이메일 검색, 상세, 대여 중 도서와 연체 표시, 수정, 탈퇴/취소, 삭제(대여 중이면 불가) |
@@ -26,6 +26,8 @@
 ## 디자인
 
 - 바탕은 무채색, 강조색은 학교 로고의 동의 블루(`#00509F`) 하나만 씁니다. 빨강·주황·초록은 연체, 반납 임박, 대여 가능 같은 상태 표시에만 씁니다.
+- 화려한 색은 책이 맡습니다. 표지 이미지가 없는 책은 ISBN으로 정한 색과 무늬의 표지를 앱이 그려서 서가·목록·상세에 똑같이 보여줍니다. (`Controls/BookCover.cs`, `BookSpine.cs`, 색은 `BookCloth.cs`)
+- 홈 서가에는 최대 14권이 꽂힙니다. 보유 도서가 더 많으면 날마다 다른 구간을 보여줍니다.
 - 글꼴: Pretendard(앱에 포함, SIL OFL 1.1, `Assets/Fonts/LICENSE.txt`). ISBN·전화번호·날짜는 고정폭 글꼴(Cascadia Mono, 없으면 Consolas)로 표시합니다.
 - 공통 색·버튼·입력칸·표 스타일은 모두 `src/LibrarySupport.App/App.xaml`에 있습니다.
 
@@ -35,7 +37,7 @@
 dotnet run --project src/LibrarySupport.App -- --demo
 ```
 
-메모리에 샘플 데이터(도서 12권, 회원 6명, 대여 5건)를 올려 실행합니다. 상단에 "데모 데이터" 표시가 붙고, 종료하면 변경 내용은 사라집니다.
+메모리에 샘플 데이터(도서 12권, 회원 6명, 대여 5건)를 올려 실행합니다. 사이드바 아래에 "데모 데이터" 표시가 붙고, 종료하면 변경 내용은 사라집니다.
 
 ## DB 해석 (확인 필요)
 
@@ -55,7 +57,7 @@ dotnet run --project src/LibrarySupport.App -- --demo
 
 ```
 src/LibrarySupport.Core   모델, 리포지토리·대화상자 인터페이스, 뷰모델 (UI 의존 없음)
-src/LibrarySupport.Data   Oracle 리포지토리 (Books / Users / Rentals), 프로시저 도우미, 데모용 메모리 저장소
+src/LibrarySupport.Data   Oracle 리포지토리 (Books / Users / Rentals), 데모용 메모리 저장소
 src/LibrarySupport.App    WPF 창·페이지, DialogService / WindowService, 호스트 구성
 tests/LibrarySupport.Tests 뷰모델 테스트
 ```
